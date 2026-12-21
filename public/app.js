@@ -47,7 +47,35 @@ function header() {
   $('openCount').textContent = open ? `(${open})` : '';
 }
 
-function showStops(list) {
+// Map of the listed stops. Tapping a pin opens that stop. The list still works if the map library fails to load.
+let map = null, pins = null;
+function showMap(list, me) {
+  $('map').hidden = !window.L || !list.length;
+  if ($('map').hidden) return;
+  if (!map) {
+    map = L.map('map');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
+    pins = L.layerGroup().addTo(map);
+  }
+  pins.clearLayers(); map.invalidateSize();
+  const markers = list.map(s => {
+    const m = L.circleMarker([s.lat, s.lon], { radius: 11, color: '#14123a', weight: 3, fillColor: '#ffd23f', fillOpacity: 1 })
+      .bindTooltip(esc(`${s.name} ${s.code}`)).addTo(pins);
+    m.on('click', () => { markers.forEach(x => x.setStyle({ fillColor: '#ffd23f' })); m.setStyle({ fillColor: '#3ee68a' }); openStop(s); });
+    return m;
+  });
+  const points = list.map(s => [s.lat, s.lon]);
+  if (me) {
+    L.circleMarker([me.lat, me.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f7bff', fillOpacity: 1 }).bindTooltip('You').addTo(pins);
+    // Frame you and the five closest stops, so the pins stay easy to tap.
+    points.splice(5); points.push([me.lat, me.lon]);
+  }
+  map.fitBounds(points, { padding: [30, 30], maxZoom: 17 });
+}
+
+function showStops(list, me) {
+  showMap(list, me);
   $('board').innerHTML = '';
   $('stops').innerHTML = list.map((s, i) => `<button class="stop" data-i="${i}">🚏 ${esc(s.name)} <span class="muted">${esc(s.code)}${s.distance != null && save.city !== 'demo' ? ` · ${Math.round(s.distance)} m` : ''}</span></button>`).join('')
     || '<p class="muted">No bus stops found.</p>';
@@ -171,7 +199,7 @@ function trophies() {
 }
 
 function setCity(c) {
-  save.city = c; persist(); stop = null; $('city').value = c; $('stops').innerHTML = ''; $('board').innerHTML = '';
+  save.city = c; persist(); stop = null; $('city').value = c; $('stops').innerHTML = ''; $('board').innerHTML = ''; $('map').hidden = true;
   $('keyBox').hidden = c !== 'hsl';
   const cr = Providers[c].credit; $('credit').textContent = typeof cr === 'function' ? cr() : cr;
   header();
@@ -182,7 +210,7 @@ $('locate').onclick = async () => {
   $('stops').innerHTML = '<p>Finding stops…</p>';
   try {
     const pos = save.city === 'demo' ? await getPos().catch(() => null) : await getPos();
-    showStops(await Providers[save.city].nearby(pos));
+    showStops(await Providers[save.city].nearby(pos), pos);
   } catch (e) { $('stops').innerHTML = `<p class="card">${esc(e.message)}</p>`; }
 };
 $('searchForm').onsubmit = async e => {
@@ -195,7 +223,7 @@ document.querySelector('nav').onclick = e => {
   const tab = e.target.closest('[data-tab]')?.dataset.tab; if (!tab) return;
   for (const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.dataset.tab === tab);
   for (const n of ['bet', 'rides', 'trophies']) $('tab-' + n).hidden = n !== tab;
-  if (tab === 'rides') { rides(); startWatch(); } else if (tab === 'trophies') trophies(); else board();
+  if (tab === 'rides') { rides(); startWatch(); } else if (tab === 'trophies') trophies(); else { board(); map?.invalidateSize(); }
 };
 // Live distance for the pace hint, only once there is a real ride to track.
 function startWatch() {
@@ -204,6 +232,8 @@ function startWatch() {
 }
 
 setCity(save.city);
+// Show nearby stops straight away if location was already allowed (never prompts on load).
+navigator.permissions?.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted' && save.city !== 'demo') $('locate').click(); }).catch(() => {});
 sweep();
 setInterval(sweep, 20000);
 setInterval(() => { if (!$('tab-rides').hidden) rides(); }, 1000);

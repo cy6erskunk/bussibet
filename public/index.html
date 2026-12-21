@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#14123a">
 <title>BussiBet: call your bus, catch your bus</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚌</text></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -27,6 +28,7 @@
       <p>HSL needs a free key from <a href="https://portal-api.digitransit.fi" target="_blank" rel="noopener">portal-api.digitransit.fi</a>. Paste it here; it stays on this device and is sent only to this app's server, which passes it to Digitransit.</p>
       <form id="keyForm" class="row"><input id="key" type="password" placeholder="Digitransit key" autocomplete="off"><button>Save</button></form>
     </details>
+    <div id="map" aria-label="Map of nearby bus stops" hidden></div>
     <div id="stops"></div>
     <div id="board"></div>
     <p id="credit" class="muted"></p>
@@ -41,6 +43,7 @@
 </nav>
 <div id="toast" role="status"></div>
 <canvas id="confetti"></canvas>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin=""></script>
 <script src="core.js"></script><script src="providers.js"></script><script src="app.js"></script>
 </body>
 </html>
