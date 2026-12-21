@@ -1,5 +1,6 @@
-const test = require('node:test'), assert = require('node:assert');
-const C = require('../public/core.js');
+import test from 'node:test';
+import assert from 'node:assert';
+import * as C from '../lib/core.js';
 const stop = { id: '1', lat: 60.43497, lon: 22.21966 };
 const bet = () => ({ id: 'a', stop, scheduled: 10000, expected: 10000, expectedDep: 10020, points: 40, status: 'open', lead: 600 });
 const at = { lat: 60.43497, lon: 22.21966, accuracy: 10 };

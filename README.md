@@ -2,10 +2,11 @@
 Bet on a bus ahead of time, get to the stop, check in with GPS, score.
 
 ## Run
-Locally:
+Locally (Node 20.9+):
 
+    npm install
     npm test
-    npm start        # Node 18+, http://localhost:3000
+    npm run dev      # http://localhost:3000
 
 Location only works on `localhost` or HTTPS, so to play on a phone, deploy it.
 
@@ -17,7 +18,7 @@ Or in Docker:
 
 ## Deploy (Vercel)
     npx vercel --prod
-`public/` is served as the site and `api/` as serverless functions. No build step.
+It's a Next.js app: `app/` holds the page and the API routes, `lib/` the game code.
 For Helsinki, set `DIGITRANSIT_KEY` in the project, or let each player paste their own
 key in the app. Keys are free: https://portal-api.digitransit.fi
 
