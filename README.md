@@ -33,12 +33,18 @@ Players sign in with Google or an email code. Set up once:
 Locally: `vercel env pull .env.local`, then add `NEON_AUTH_COOKIE_SECRET`. Without these
 variables the game still runs; sign-in says it is not set up.
 
+## Scores on the server
+Signed-in players' bets live in Postgres (`db/migrations/`). The API in `app/api/bets` looks up
+each bus and stop in the live feed itself, and uses the server clock, so bet and check-in times
+can't be faked. `npm run build` applies pending migrations first when `DATABASE_URL` is set
+(each Vercel preview gets its own Neon branch, migrated by its own build); `npm run migrate`
+does it on its own.
+
 ## Data
 - Turku: data.foli.fi (no key). Only departures in the live feed can be bet on.
 - Helsinki: Digitransit (key required). Pick a date and time to bet further ahead.
 - Practice mode: invented buses, with a "pretend I'm at the stop" switch.
 
 ## Limits
-Scores live in the browser and checks run there, so a determined player can cheat.
-A shared leaderboard would need accounts and server-side check-in validation.
-A miss is only recorded when the app is next open.
+The game screen still keeps scores in the browser; switching it to the server API is the next step.
+The GPS position comes from the phone, so a player who fakes their location can still cheat.
