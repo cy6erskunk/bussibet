@@ -22,6 +22,17 @@ It's a Next.js app: `app/` holds the page and the API routes, `lib/` the game co
 For Helsinki, set `DIGITRANSIT_KEY` in the project, or let each player paste their own
 key in the app. Keys are free: https://portal-api.digitransit.fi
 
+## Accounts (Neon Auth)
+Players sign in with Google or an email code. Set up once:
+1. In Vercel, add Neon from the Marketplace (Storage → Neon) with **Auth** on, and connect it to
+   this project. It sets `DATABASE_URL` and `NEON_AUTH_BASE_URL`.
+2. Add `NEON_AUTH_COOKIE_SECRET` yourself (`openssl rand -base64 32`).
+3. In the Neon Console, under Auth: add the production URL as a trusted domain, and your own
+   Google OAuth credentials (Neon's shared ones are for development only).
+
+Locally: `vercel env pull .env.local`, then add `NEON_AUTH_COOKIE_SECRET`. Without these
+variables the game still runs; sign-in says it is not set up.
+
 ## Data
 - Turku: data.foli.fi (no key). Only departures in the live feed can be bet on.
 - Helsinki: Digitransit (key required). Pick a date and time to bet further ahead.
