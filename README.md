@@ -2,10 +2,18 @@
 Bet on a bus ahead of time, get to the stop, check in with GPS, score.
 
 ## Run
+Locally:
+
     npm test
     npm start        # Node 18+, http://localhost:3000
 
 Location only works on `localhost` or HTTPS, so to play on a phone, deploy it.
+
+Or in Docker:
+
+    docker rm -f bussibet # if it's already runnning
+    docker build -t bussibet .
+    docker run -d --init --name bussibet -p 127.0.0.1:3000:3000 bussibet
 
 ## Deploy (Vercel)
     npx vercel --prod
