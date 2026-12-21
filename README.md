@@ -41,6 +41,7 @@ can't be faked. `npm run build` applies pending migrations first when `DATABASE_
 does it on its own.
 
 ## Data
+Find stops near you, search by name, or move the map anywhere and tap "Stops in this area".
 - Turku: data.foli.fi (no key). Only departures in the live feed can be bet on.
 - Helsinki: Digitransit (key required). Pick a date and time to bet further ahead.
 - Practice mode: invented buses, with a "pretend I'm at the stop" switch.
