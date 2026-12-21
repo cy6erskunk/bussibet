@@ -34,7 +34,7 @@ Locally: `vercel env pull .env.local`, then add `NEON_AUTH_COOKIE_SECRET`. Witho
 variables the game still runs; sign-in says it is not set up.
 
 ## Scores on the server
-Signed-in players' bets live in Postgres (`db/migrations/`). The API in `app/api/bets` looks up
+Signed-in players' bets and the leaderboard live in Postgres (`db/migrations/`). The API in `app/api/bets` looks up
 each bus and stop in the live feed itself, and uses the server clock, so bet and check-in times
 can't be faked. `npm run build` applies pending migrations first when `DATABASE_URL` is set
 (each Vercel preview gets its own Neon branch, migrated by its own build); `npm run migrate`
@@ -46,5 +46,6 @@ does it on its own.
 - Practice mode: invented buses, with a "pretend I'm at the stop" switch.
 
 ## Limits
-The game screen still keeps scores in the browser; switching it to the server API is the next step.
+Betting on real buses needs sign-in; practice mode stays in the browser.
 The GPS position comes from the phone, so a player who fakes their location can still cheat.
+Badges are worked out from the bets the app has loaded (open ones and the last 30).

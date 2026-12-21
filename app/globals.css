@@ -26,3 +26,5 @@ nav button{flex:1;max-width:170px;font-size:.85rem}nav .on{background:var(--hot)
 .account{margin-top:6px}.link{background:none;padding:0;color:var(--hot);font-weight:400;text-decoration:underline}
 .auth{max-width:420px;padding-top:40px}.auth h1{margin-bottom:8px}.wide{width:100%;margin:12px 0}.center{text-align:center}
 .error{border-left:6px solid var(--bad)}
+.leaders{list-style:none;margin:8px 0 0;padding:0}.leaders li{display:flex;gap:8px;padding:6px 0;border-top:1px solid #ffffff14}
+.leaders .me{color:var(--hot)}

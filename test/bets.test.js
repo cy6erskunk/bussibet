@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { listBets, placeBet, undoBet, checkIn, GameError } from '../lib/bets.js';
+import { listBets, placeBet, undoBet, checkIn, leaderboard, GameError } from '../lib/bets.js';
 import { testDb, fakeFeed, dep, AT_STOP } from './helpers.js';
 
 const user = { id: 'u1', name: 'Ada' };
@@ -108,4 +108,18 @@ test('positions are validated', async () => {
   const bet = await placeBet(db, feed, user, dep(T + 1200).id, T);
   await rejects(checkIn(db, feed, user, bet.id, { lat: 'x', lon: 1, accuracy: 5 }, T + 1150), 400);
   await rejects(checkIn(db, feed, user, bet.id, { lat: 99, lon: 1, accuracy: 5 }, T + 1150), 400);
+});
+
+test('leaderboard ranks winners by points and marks you', async () => {
+  const { db, feed } = await setup([dep(T + 1200)]);
+  const players = [{ id: 'a', name: 'Ann' }, { id: 'b', name: '' }, { id: 'c', name: 'Cy' }];
+  for (const [i, p] of players.slice(0, 2).entries()) {
+    const bet = await placeBet(db, feed, p, dep(T + 1200).id, T - 3600 * i);
+    await checkIn(db, feed, p, bet.id, AT_STOP, T + 1150);
+  }
+  await placeBet(db, feed, players[2], dep(T + 1200).id, T); // no wins yet: not listed
+  const { top, me } = await leaderboard(db, players[1]);
+  assert.deepEqual(top.map(e => [e.rank, e.name, e.me]), [[1, 'Player', true], [2, 'Ann', false]]);
+  assert.equal(me.rank, 1);
+  assert.equal((await leaderboard(db, players[2])).me, null);
 });

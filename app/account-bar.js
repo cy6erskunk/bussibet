@@ -11,7 +11,7 @@ export default function AccountBar() {
     authClient.getSession().then(r => setUser(r?.data?.user ?? null), () => setUser(null));
   }, []);
   if (user === undefined) return <div className="account muted">&nbsp;</div>;
-  if (!user) return <div className="account muted">Playing on this device only · <a href="/auth/sign-in">Sign in</a></div>;
+  if (!user) return <div className="account muted">Not signed in · <a href="/auth/sign-in">Sign in</a> to bet on real buses</div>;
   const signOut = async () => { try { await authClient.signOut(); } finally { location.reload(); } };
   return (
     <div className="account muted">
