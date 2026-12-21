@@ -28,3 +28,4 @@ nav button{flex:1;max-width:170px;font-size:.85rem}nav .on{background:var(--hot)
 .error{border-left:6px solid var(--bad)}
 .leaders{list-style:none;margin:8px 0 0;padding:0}.leaders li{display:flex;gap:8px;padding:6px 0;border-top:1px solid #ffffff14}
 .leaders .me{color:var(--hot)}
+.map-area{background:var(--hot);color:#222;padding:8px 12px;border-radius:12px;box-shadow:0 2px 8px #0006}
