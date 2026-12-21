@@ -20,7 +20,7 @@ Or in Docker:
     npx vercel --prod
 It's a Next.js app: `app/` holds the page and the API routes, `lib/` the game code.
 For Helsinki, set `DIGITRANSIT_KEY` in the project, or let each player paste their own
-key in the app. Keys are free: https://portal-api.digitransit.fi
+key under "HSL key setup", which only shows when the server has no key. Keys are free: https://portal-api.digitransit.fi
 
 ## Accounts (Neon Auth)
 Players sign in with Google or an email code. Set up once:
