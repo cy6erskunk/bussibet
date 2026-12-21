@@ -1,4 +1,4 @@
-// Who is signed in. The game screen uses this to show the account bar.
+// Who is signed in, for server-side callers and debugging. (The account bar uses the auth client.)
 import { currentUser } from '../../../lib/auth/server.js';
 
 export async function GET() {
