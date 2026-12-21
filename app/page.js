@@ -1,7 +1,12 @@
 import AccountBar from './account-bar.js';
 import StartGame from './start-game.js';
 
+// Read per request, so the HSL key box follows DIGITRANSIT_KEY as the server sees it.
+export const dynamic = 'force-dynamic';
+
 export default function Home() {
+  // With a server key, players never need their own.
+  const serverKey = !!process.env.DIGITRANSIT_KEY;
   return (
     <>
       <header>
@@ -19,7 +24,7 @@ export default function Home() {
             <button id="locate">📍 Stops near me</button>
           </div>
           <form id="searchForm" className="row"><input id="query" placeholder="Stop name or number" aria-label="Stop name or number" /><button>Search</button></form>
-          <details id="keyBox"><summary>HSL key setup</summary>
+          <details id="keyBox" data-server-key={serverKey ? '1' : undefined} hidden={serverKey}><summary>HSL key setup</summary>
             <p>HSL needs a free key from <a href="https://portal-api.digitransit.fi" target="_blank" rel="noopener">portal-api.digitransit.fi</a>. Paste it here; it stays on this device and is sent only to this app&apos;s server, which passes it to Digitransit.</p>
             <form id="keyForm" className="row"><input id="key" type="password" placeholder="Digitransit key" autoComplete="off" /><button>Save</button></form>
           </details>
