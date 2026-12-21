@@ -1,3 +1,4 @@
+import AccountBar from './account-bar.js';
 import StartGame from './start-game.js';
 
 export default function Home() {
@@ -7,6 +8,7 @@ export default function Home() {
         <div className="brand"><h1>🚌 BussiBet</h1><div className="score"><b id="points">0</b> pts · <span id="streak"></span></div></div>
         <div className="level"><span id="levelName"></span><span id="levelNext"></span></div>
         <div className="bar"><i id="levelBar"></i></div>
+        <AccountBar />
       </header>
       <main>
         <section id="tab-bet">
