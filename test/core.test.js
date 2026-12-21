@@ -1,0 +1,31 @@
+const test = require('node:test'), assert = require('node:assert');
+const C = require('../public/core.js');
+const stop = { id: '1', lat: 60.43497, lon: 22.21966 };
+const bet = () => ({ id: 'a', stop, scheduled: 10000, expected: 10000, expectedDep: 10020, points: 40, status: 'open', lead: 600 });
+const at = { lat: 60.43497, lon: 22.21966, accuracy: 10 };
+
+test('earlier bets pay more; too late pays nothing', () => {
+  assert.equal(C.basePoints(60), 0);
+  assert.ok(C.basePoints(300) < C.basePoints(3600) && C.basePoints(3600) < C.basePoints(86400));
+});
+test('check-in needs right place and time', () => {
+  assert.ok(C.checkIn(bet(), at, 9900).ok);
+  assert.equal(C.checkIn(bet(), { ...at, lat: 60.44 }, 9900).reason, 'far');
+  assert.equal(C.checkIn(bet(), at, 9000).reason, 'early');
+  assert.equal(C.checkIn(bet(), at, 10100).reason, 'late');
+  assert.equal(C.checkIn(bet(), { ...at, accuracy: 500 }, 9900).reason, 'accuracy');
+});
+test('a delayed bus moves the window', () => assert.ok(C.checkIn({ ...bet(), expected: 10500 }, at, 10400).ok));
+test('settling: streak, sprint bonus, no double pay, miss resets', () => {
+  const p = { points: 0, streak: 2, best: 2, wins: 0, losses: 0 }, b = bet();
+  assert.equal(C.settle(p, b, 'won', 9970), 63);
+  assert.equal(C.settle(p, b, 'won', 9970), 0);
+  assert.equal(p.streak, 3);
+  C.settle(p, bet(), 'lost', 10100);
+  assert.equal(p.streak, 0);
+});
+test('bet limits', () => {
+  assert.ok(C.validateBet([], { id: 'x', scheduled: 1100 }, 1000));
+  assert.equal(C.validateBet([], { id: 'x', scheduled: 2000 }, 1000), null);
+  assert.ok(C.validateBet([bet()], { id: 'b', scheduled: 10100 }, 1000));
+});
