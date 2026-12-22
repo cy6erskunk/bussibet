@@ -60,6 +60,11 @@ test('quick duel pairs strangers, never a player with themselves', async () => {
   const b = await quickDuel(db, bo, T + 10);
   assert.deepEqual(b, { code: a.code, matched: true, rival: 'ann' });
   assert.equal((await quickDuel(db, cy, T + 20)).matched, false);
+  // Two players somehow both waiting: the next tap brings them together and leaves no stray duel behind.
+  await db.query(`INSERT INTO competitions (code, mode, name, metric, hours, open, created_by, created) VALUES ('WAIT22', 'duel', 'Quick duel', 'points', 72, true, 'ann', $1)`, [T]);
+  await db.query("INSERT INTO competition_members (competition_id, user_id, joined) SELECT id, 'ann', $1 FROM competitions WHERE code = 'WAIT22'", [T]);
+  assert.equal((await quickDuel(db, cy, T + 30)).code, 'WAIT22');
+  assert.equal((await listCompetitions(db, cy, T + 40)).length, 1);
 });
 
 test('a crew is scored week by week, crowns a champion, and shares catches without the stop', async () => {

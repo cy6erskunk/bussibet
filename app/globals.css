@@ -145,7 +145,7 @@ dialog { border: 0; padding: 0; color: inherit } dialog:focus-visible { outline:
 
 /* Sign-in page and first paint */
 .splash { min-height: 90dvh; display: grid; place-content: center; justify-items: center; gap: 14px } .splash h1 { font-size: 2.6rem } .splash .led { padding: 8px 18px; font-size: 1.3rem }
-.auth { max-width: 420px; padding-top: 48px } .auth h1 { font-size: 2.2rem } .auth .row { display: flex; gap: 8px }
+.auth { max-width: 420px; padding-top: 48px } .auth h1 { font-size: 2.2rem } .auth .row { display: flex; gap: 8px } .auth .row button { white-space: nowrap }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px) } }
 @keyframes slide { from { opacity: 0; transform: translateY(-10px) scale(.97) } }
