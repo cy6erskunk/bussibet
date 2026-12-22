@@ -13,12 +13,15 @@
     "migrate": "node scripts/migrate.js"
   },
   "dependencies": {
+    "@fontsource-variable/doto": "^5.3.1",
+    "@fontsource-variable/overpass": "^5.3.1",
     "@neon/auth": "^0.9.0",
     "leaflet": "^1.9.4",
     "next": "^16.5.3",
     "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "web-push": "^4.0.0"
   },
   "type": "module",
   "devDependencies": {

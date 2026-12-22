@@ -13,12 +13,19 @@ const wrap = q => ({
   },
 });
 
+// One database per test file, emptied for each test: starting Postgres takes seconds.
+let shared;
 export async function testDb() {
-  const pg = new PGlite();
-  const db = { ...wrap(pg), tx: fn => pg.transaction(t => fn(wrap(t))) };
-  const dir = new URL('../db/migrations/', import.meta.url);
-  const names = (await readdir(dir)).filter(n => n.endsWith('.sql'));
-  await migrate(db, await Promise.all(names.map(async n => [n, await readFile(new URL(n, dir), 'utf8')])));
+  shared ??= (async () => {
+    const pg = new PGlite();
+    const db = { ...wrap(pg), tx: fn => pg.transaction(t => fn(wrap(t))) };
+    const dir = new URL('../db/migrations/', import.meta.url);
+    const names = (await readdir(dir)).filter(n => n.endsWith('.sql'));
+    await migrate(db, await Promise.all(names.map(async n => [n, await readFile(new URL(n, dir), 'utf8')])));
+    return db;
+  })();
+  const db = await shared;
+  await db.query('TRUNCATE players, bets, competitions, competition_members, nudges RESTART IDENTITY CASCADE');
   return db;
 }
 
@@ -41,3 +48,8 @@ export const dep = (scheduled, extra = {}) => ({
   scheduled, expected: scheduled, expectedDep: scheduled + 20, live: true, cancelled: false, ...extra,
 });
 export const AT_STOP = { lat: STOP.lat, lon: STOP.lon, accuracy: 10 };
+
+// A caught bet as the rules see it. T is a Friday noon in Helsinki.
+export const T = 1_800_000_000 - 1_800_000_000 % 86400 + 10 * 3600;
+export const caught = (extra = {}) => ({ id: `foli|S1|t|${extra.settled ?? T}`, city: 'foli', line: '7', stop: STOP, status: 'won',
+  scheduled: T, expected: T, settled: T - 100, lead: 1200, points: 58, won: 58, sprint: false, ...extra });

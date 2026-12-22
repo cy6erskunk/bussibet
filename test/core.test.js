@@ -36,3 +36,30 @@ test('stops in a map area: only those inside, closest to the middle first, cappe
   assert.deepEqual(C.stopsInArea(stops, area).stops.map(s => s.id), ['mid', 'edge']);
   assert.deepEqual(C.stopsInArea(stops, area, 1), { stops: [stops[1]], more: true });
 });
+
+const day = n => 1_800_000_000 + n * 86400;
+const play = (p, n) => C.settle(p, { ...bet(), status: 'open' }, 'won', day(n));
+test('daily streak: once a day, a shield every 7 days, which covers a missed day', () => {
+  const p = C.newPlayer();
+  for (let i = 0; i < 7; i++) { play(p, i); play(p, i); }
+  assert.deepEqual([p.dayStreak, p.shields], [7, 1]);
+  assert.deepEqual(C.dayStreak(p, day(6)), { days: 7, today: true, atRisk: false });
+  assert.equal(C.dayStreak(p, day(7)).atRisk, true);
+  play(p, 8);                                  // missed day 7: the shield covers it
+  assert.deepEqual([p.dayStreak, p.shields], [8, 0]);
+  assert.equal(C.dayStreak(p, day(10)).days, 0); // missed day 9 with no shield left
+  play(p, 10);
+  assert.deepEqual([p.dayStreak, p.bestDays], [1, 8]);
+});
+test('daily double: twice the payout; a miss costs the stake but never more than you have', () => {
+  const p = { ...C.newPlayer(), points: 30 };
+  C.settle(p, { ...bet(), double: true }, 'lost', 20000);
+  assert.equal(p.points, 0);
+  const b = { ...bet(), double: true };
+  C.settle(p, b, 'won', 9500);
+  assert.equal(b.won, 80);
+});
+test('leave in time to walk there, and never less than 10 minutes before', () => {
+  assert.equal(C.leaveAt(10000, 0), 9400);
+  assert.equal(C.leaveAt(10000, 1200), 10000 - 1380);
+});
