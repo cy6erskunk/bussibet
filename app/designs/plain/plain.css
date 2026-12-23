@@ -1,0 +1,43 @@
+/* Plain. The phone's own font and controls; one tint; light and dark follow the system. */
+:root { color-scheme: light dark; --bg: light-dark(#f2f2f7, #000); --card: light-dark(#fff, #1c1c1e); --ink: light-dark(#000, #fff); --mut: light-dark(#636369, #9b9ba3); --line: light-dark(#d9d9de, #38383a);
+  --tint: light-dark(#0a5fd8, #62a4ff); --on-tint: light-dark(#fff, #00163a); --bad: light-dark(#c4260f, #ff7b66); --fill: light-dark(#e4e4ea, #2c2c2e); accent-color: var(--tint) }
+* { box-sizing: border-box } html { background: var(--bg) }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.35 system-ui, sans-serif; padding-bottom: calc(84px + env(safe-area-inset-bottom)); -webkit-tap-highlight-color: transparent }
+h1, h2, p { margin: 0 } small { display: block; font-size: 14px; color: var(--mut); font-weight: 400 } a { color: var(--tint) }
+main { max-width: 600px; margin: auto; padding: calc(12px + env(safe-area-inset-top)) 16px 16px; display: grid; gap: 24px } main > *, section > * { min-width: 0 }
+.title { display: flex; align-items: center; justify-content: space-between; margin-bottom: -10px; min-height: 48px } h1 { font-size: 32px; font-weight: 700; letter-spacing: -.02em }
+section { display: grid; gap: 8px } section > h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; display: flex; justify-content: space-between; align-items: baseline; gap: 12px } h2 small { flex: none }
+.hint { font-size: 15px; color: var(--mut) } .center { text-align: center; justify-content: center } .bad { color: var(--bad) } .quiet { color: var(--mut) }
+
+button, input, select { font: inherit } button { color: inherit; background: none; border: 0; padding: 0; cursor: pointer } button:disabled { cursor: default }
+:focus-visible { outline: 3px solid var(--tint); outline-offset: 2px } dialog:focus-visible { outline: none }
+.link { color: var(--tint); min-height: 44px; text-align: left } .link.center { text-align: center }
+.main, .primary, .huge { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border-radius: 12px; background: var(--tint); color: var(--on-tint); font-weight: 600; text-decoration: none; font-variant-numeric: tabular-nums } .main:disabled { background: var(--fill); color: var(--mut) }
+select { min-height: 36px; max-width: 60vw } .menu { width: 84px } input[type=checkbox] { width: 24px; height: 24px; margin: 0; flex: none } @supports selector(::track) { input[switch] { width: auto; height: auto } }
+
+/* Lists */
+.list { background: var(--card); border-radius: 12px; overflow: hidden }
+.row { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 16px; text-align: left; position: relative } .row > :first-child { min-width: 0 } .row > .value:last-child { max-width: 62%; min-width: max-content } .row > .value.long { min-width: 0 }
+.row + .row::before, table + .row::before, .row + p::before, details .row::before, details + details::before { content: ''; position: absolute; inset: 0 0 auto 16px; border-top: 1px solid var(--line) } details + details { position: relative }
+.value { flex: 0 1 auto; color: var(--mut); text-align: right; font-variant-numeric: tabular-nums } label.row { cursor: pointer }
+.dep .line { flex: none; width: 46px; font-size: 20px; font-weight: 700 } .dep .to { flex: 1; min-width: 0 } .dep .in { text-align: right; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums } .dep:disabled { opacity: .55 } .dep { gap: 8px } .dep + .dep::before, .dep + .link::before { left: 70px }
+.dep .to > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.bar { flex-wrap: wrap; row-gap: 6px } progress { width: 100%; height: 6px } .bar small { width: 100% } .total { font-size: 19px } summary { cursor: pointer; color: var(--tint) }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums } td { padding: 11px 8px; border-top: 1px solid var(--line) } tr:first-child td { border-top: 0 } .row + table tr:first-child td { border-top: 1px solid var(--line) } td:first-child { width: 48px; padding-left: 16px; color: var(--mut) } td:last-child { text-align: right; padding-right: 16px } .me td { font-weight: 700; color: var(--ink) }
+.pair .link { min-height: 30px }
+
+.count { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 18px 16px 16px } .count b { font-size: 72px; line-height: 1.05; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums } .count + .row { border-top: 1px solid var(--line) } .count span:last-child { font-weight: 600 }
+.find { display: flex; gap: 8px } .find input { flex: 1; min-width: 0; min-height: 44px; font-size: 17px } .find button { padding: 0 14px; background: var(--fill); border-radius: 10px; min-height: 44px }
+.map-box { position: relative; isolation: isolate } .map { height: 260px; border-radius: 12px } .map-area { position: absolute; top: 10px; right: 10px; z-index: 1000; background: var(--card); color: var(--tint); min-height: 40px; padding: 0 14px; border-radius: 10px; box-shadow: 0 1px 4px #0004; font-size: 15px }
+.pin i { display: block; width: 18px; height: 18px; margin: 6px; border-radius: 50%; background: #0a5fd8; border: 3px solid #fff; box-shadow: 0 1px 3px #0006 } .me-dot { background: #000; border: 3px solid #fff; border-radius: 50% }
+
+nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; background: light-dark(#f9f9fb, #161618); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom) }
+nav button { flex: 1; max-width: 160px; min-height: 60px; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 12px; color: var(--mut) } nav [aria-current] { color: var(--tint) }
+
+/* Dialogs, the shared panels included */
+dialog { border: 0; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); width: min(100%, 600px); max-width: 100%; max-height: calc(100dvh - 40px); margin: auto auto 0; border-radius: 16px 16px 0 0; background: var(--bg); color: var(--ink); overscroll-behavior: contain } dialog::backdrop { background: #0006 }
+dialog.page[open], .sheet-body { display: grid; gap: 18px } dialog > header, .sheet-head { position: sticky; top: 0; z-index: 2; background: var(--bg); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; margin-bottom: -8px } dialog h2 { font-size: 22px; font-weight: 700 }
+.lead { margin-top: -14px; color: var(--mut) } .sum { font-size: 72px; line-height: 1; font-weight: 600; letter-spacing: -.04em; text-align: center; padding: 8px 0 } .sum small { letter-spacing: 0; line-height: 1.4; font-size: 17px }
+.sheet-head .round { width: 44px; height: 44px } .field { display: grid; gap: 6px } .field input, .field select { min-height: 44px; width: 100%; max-width: none } .segments, .days { display: flex; gap: 6px } .segments button, .days button { flex: 1; min-height: 44px; background: var(--fill); border-radius: 8px } [aria-pressed=true] { background: var(--tint) !important; color: var(--on-tint) }
+.avatars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px } .avatars button { font-size: 28px; min-height: 52px; border-radius: 8px } .toggle { display: flex; align-items: center; gap: 12px } .grow { flex: 1; min-width: 0 } .toggle i { display: none } .search { display: flex; gap: 8px } .code-big { font-size: 34px; text-align: center; letter-spacing: .1em; font-weight: 600 } .lineup { display: flex; gap: 16px; justify-content: center } .muted { color: var(--mut); font-size: 15px } .danger { color: var(--bad) }
+.toast { position: fixed; inset: auto 16px calc(76px + env(safe-area-inset-bottom)); width: fit-content; max-width: calc(100vw - 32px); margin: auto; border: 0; border-radius: 12px; padding: 12px 16px; background: light-dark(#1c1c1e, #f2f2f7); color: light-dark(#fff, #000); font-size: 15px }

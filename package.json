@@ -13,8 +13,11 @@
     "migrate": "node scripts/migrate.js"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^5.3.1",
     "@fontsource-variable/doto": "^5.3.1",
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource-variable/overpass": "^5.3.1",
+    "@fontsource-variable/saira": "^5.3.1",
     "@neon/auth": "^0.9.0",
     "leaflet": "^1.9.4",
     "next": "^16.5.3",

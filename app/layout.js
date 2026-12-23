@@ -1,7 +1,6 @@
 import '@fontsource-variable/overpass/wght.css';
 import '@fontsource-variable/doto/wght.css';
 import 'leaflet/dist/leaflet.css';
-import './globals.css';
 
 export const metadata = {
   title: 'BussiBet: call your bus, catch your bus',

@@ -52,6 +52,11 @@ server, practice mode and the tests. The screens are React components in `app/ga
 What others can see: a nickname or first name, an avatar, scores, and for crewmates which lines you caught.
 Never your stops, your position or your full name. A stop shows only how many others have called a bus.
 
+## Design options
+Three redesigns to choose from, each a working front end on the same store, rules and API as the current one:
+`/designs/plain` (system controls), `/designs/dash` (car dashboard) and `/designs/line` (one line, by time).
+They live in `app/designs/`, with their shared logic in `hooks.js`. Delete the ones that are not picked.
+
 ## Scores on the server
 Signed-in players' bets, rewards and rivals live in Postgres (`db/migrations/`). The server looks up
 each bus and stop in the live feed itself, and uses its own clock, so bet and check-in times

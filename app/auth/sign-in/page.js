@@ -1,6 +1,7 @@
 'use client';
 // Sign in with Google, or with a one-time code sent by email. New players get an account on first sign-in.
 import { useState } from 'react';
+import '../../globals.css';
 import { authClient } from '../../../lib/auth/client.js';
 
 const message = e => e?.message || 'Something went wrong. Try again.';

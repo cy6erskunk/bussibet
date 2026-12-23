@@ -1,3 +1,4 @@
+import './globals.css';
 import Game from './game/index.js';
 
 // Read per request, so the HSL key box follows DIGITRANSIT_KEY as the server sees it.
