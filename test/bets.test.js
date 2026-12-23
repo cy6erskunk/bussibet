@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { listBets, placeBet, undoBet, checkIn, leaderboard, GameError } from '../lib/bets.js';
+import { listBets, placeBet, undoBet, checkIn, leaderboard, crowd, GameError } from '../lib/bets.js';
 import { testDb, fakeFeed, dep, AT_STOP } from './helpers.js';
 
 const user = { id: 'u1', name: 'Ada' };
@@ -43,7 +43,9 @@ test('check-in at the stop in the window wins and updates the player', async () 
   const win = await checkIn(db, feed, user, bet.id, AT_STOP, T + 1150);
   assert.ok(win.result.ok);
   assert.equal(win.bet.status, 'won');
-  assert.equal(win.player.points, win.bet.won);
+  assert.equal(win.player.points, win.bet.won + win.rewards.reduce((n, r) => n + r.points, 0));
+  assert.equal((await listBets(db, feed, user, T + 1160)).player.points, win.player.points);
+  assert.ok(win.badges.includes('first'));
   assert.equal(win.player.streak, 1);
   await rejects(checkIn(db, feed, user, bet.id, AT_STOP, T + 1160), 409, /already settled/);
 });
@@ -110,16 +112,54 @@ test('positions are validated', async () => {
   await rejects(checkIn(db, feed, user, bet.id, { lat: 99, lon: 1, accuracy: 5 }, T + 1150), 400);
 });
 
+const win = async (db, feed, p, at, opts) => {
+  const bet = await placeBet(db, feed, p, dep(T + 1200).id, at, opts);
+  return checkIn(db, feed, p, bet.id, AT_STOP, T + 1150, { random: () => 0 });
+};
+
 test('leaderboard ranks winners by points and marks you', async () => {
   const { db, feed } = await setup([dep(T + 1200)]);
-  const players = [{ id: 'a', name: 'Ann' }, { id: 'b', name: '' }, { id: 'c', name: 'Cy' }];
-  for (const [i, p] of players.slice(0, 2).entries()) {
-    const bet = await placeBet(db, feed, p, dep(T + 1200).id, T - 3600 * i);
-    await checkIn(db, feed, p, bet.id, AT_STOP, T + 1150);
-  }
+  const players = [{ id: 'a', name: 'Ann Smith' }, { id: 'b', name: 'b@example.com' }, { id: 'c', name: 'Cy' }];
+  await win(db, feed, players[0], T);
+  await win(db, feed, players[1], T - 3600);
   await placeBet(db, feed, players[2], dep(T + 1200).id, T); // no wins yet: not listed
-  const { top, me } = await leaderboard(db, players[1]);
-  assert.deepEqual(top.map(e => [e.rank, e.name, e.me]), [[1, 'Player', true], [2, 'Ann', false]]);
-  assert.equal(me.rank, 1);
-  assert.equal((await leaderboard(db, players[2])).me, null);
+  for (const scope of ['all', 'week', 'city']) {
+    const { top, me } = await leaderboard(db, players[1], { scope, city: 'foli', now: T + 2000 });
+    // First names only, and never an email address.
+    assert.deepEqual(top.map(e => [e.rank, e.name, e.me]), [[1, 'Player', true], [2, 'Ann', false]], scope);
+    assert.equal(me.rank, 1);
+    assert.equal((await leaderboard(db, players[2], { scope, city: 'foli', now: T + 2000 })).me, null);
+  }
+  assert.equal((await leaderboard(db, players[0], { scope: 'city', city: 'hsl', now: T + 2000 })).top.length, 0);
+  const next = await leaderboard(db, players[0], { scope: 'week', now: T + 7 * 86400 });
+  assert.equal(next.top.length, 0, 'the week starts again');
+  assert.deepEqual(next.champions.map(e => e.rank), [1, 2]);
+});
+
+test('daily double: pays twice, costs its points when missed, once a day', async () => {
+  const { db, feed } = await setup([dep(T + 1200), dep(T + 3600)]);
+  const r = await win(db, feed, user, T, { double: true });
+  assert.equal(r.bet.won, r.bet.points * 2 + (r.bet.sprint ? 15 : 0));
+  await rejects(placeBet(db, feed, user, dep(T + 3600).id, T + 1300, { double: true }), 409, /daily double/);
+
+  const other = { id: 'u2', name: 'Bo' };
+  const bet = await placeBet(db, feed, other, dep(T + 3600).id, T, { double: true });
+  const poor = await listBets(db, feed, other, T + 4000);
+  assert.equal(poor.player.points, 0, 'points never go below zero');
+  assert.equal(poor.bets.find(b => b.id === bet.id).won, 0);
+});
+
+test('two players on one bus: the first to check in gets the bonus, someone alone does not', async () => {
+  const { db, feed } = await setup();
+  const [a, b, c] = ['a', 'b', 'c'].map(id => ({ id, name: id }));
+  const bets = [];
+  for (const p of [a, b]) bets.push(await placeBet(db, feed, p, dep(T + 1200).id, T));
+  assert.deepEqual(await crowd(db, c, 'foli', 'S1', T), { [dep(T + 1200).id]: 2 });
+  assert.deepEqual(await crowd(db, a, 'foli', 'S1', T), { [dep(T + 1200).id]: 1 });
+  const pole = r => r.rewards.some(x => x.kind === 'pole');
+  assert.ok(pole(await checkIn(db, feed, b, bets[1].id, AT_STOP, T + 1000)));
+  assert.ok(!pole(await checkIn(db, feed, a, bets[0].id, AT_STOP, T + 1010)));
+  feed.list = [dep(T + 5000)];
+  const solo = await placeBet(db, feed, c, dep(T + 5000).id, T);
+  assert.ok(!pole(await checkIn(db, feed, c, solo.id, AT_STOP, T + 4900)));
 });

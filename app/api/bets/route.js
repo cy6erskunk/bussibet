@@ -1,13 +1,10 @@
-// GET: the player's totals, open bets and recent history (settling any missed buses first).
-// POST { departureId }: bet on a bus from the live feed.
+// POST { departureId, double?, walk? }: bet on a bus from the live feed. `walk`: seconds to the stop, for the reminder.
 import { asPlayer, body } from '../../../lib/api.js';
-import { listBets, placeBet, GameError } from '../../../lib/bets.js';
+import { placeBet, GameError } from '../../../lib/bets.js';
 import * as feeds from '../../../lib/feeds.js';
 
-export const GET = req => asPlayer(req, ({ db, user, now, key }) => listBets(db, feeds, user, now, { key }));
-
 export const POST = req => asPlayer(req, async ({ db, user, now, key }) => {
-  const { departureId } = await body(req);
+  const { departureId, double, walk } = await body(req);
   if (typeof departureId !== 'string' || departureId.length > 300) throw new GameError('Unknown bus.');
-  return { bet: await placeBet(db, feeds, user, departureId, now, { key }) };
+  return { bet: await placeBet(db, feeds, user, departureId, now, { key, double: double === true, walk }) };
 });
